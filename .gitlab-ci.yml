@@ -1,0 +1,17 @@
+image: node:20
+
+pages:
+  stage: deploy
+  script:
+    - npm ci
+    - export PAGE_URL="${CI_PAGES_URL:-https://${CI_PROJECT_NAMESPACE}.gitlab.io/${CI_PROJECT_NAME}}"
+    - export SITE_URL="$(node -e \"const u=new URL(process.env.PAGE_URL); process.stdout.write(u.origin);\")"
+    - export BASE_PATH="$(node -e \"const u=new URL(process.env.PAGE_URL); let p=u.pathname||'/'; if(!p.endsWith('/')) p += '/'; process.stdout.write(p);\")"
+    - echo "Building Astro for SITE_URL=${SITE_URL} BASE_PATH=${BASE_PATH}"
+    - npx astro build --site "$SITE_URL" --base "$BASE_PATH"
+    - mv dist public
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
