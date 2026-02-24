@@ -2,6 +2,9 @@ image: node:20
 
 pages:
   stage: deploy
+  tags:
+    - liris
+    - docker
   script:
     - npm ci
     - export PAGE_URL="${CI_PAGES_URL:-https://${CI_PROJECT_NAMESPACE}.gitlab.io/${CI_PROJECT_NAME}}"
